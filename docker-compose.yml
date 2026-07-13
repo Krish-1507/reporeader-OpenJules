@@ -1,0 +1,15 @@
+services:
+  reporeader:
+    build: .
+    image: reporeader:latest
+    container_name: reporeader
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      # Bind inside the container; the host port is mapped above.
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      # Pass your keys in via a local .env file (gitignored) or `docker compose run -e`.
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+    restart: unless-stopped

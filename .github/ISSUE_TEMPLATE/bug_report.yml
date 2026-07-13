@@ -1,0 +1,44 @@
+name: 🐞 Bug Report
+description: Report a problem with RepoReader
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report! Please fill out the sections below.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: When I import repo X and ask Y, the app crashes with Z.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce the issue?
+      placeholder: |
+        1. Connect GitHub repo '...'
+        2. Open Chat and send '...'
+        3. See error
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: AI Provider used
+      placeholder: e.g. gemini-2.5-flash, gpt-4o, ollama/llama3.1
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node version, RepoReader version/commit
+      placeholder: Windows 11, Node 20.11, main @ abc123
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs / screenshots
+      description: Paste console output or attach screenshots (avoid secrets/keys!).

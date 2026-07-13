@@ -1,0 +1,6 @@
+{
+  "name": "RepoReader",
+  "description": "Your AI Software Engineer that understands your entire repository by Krish J.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
