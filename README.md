@@ -1,329 +1,148 @@
-# VIMO — Vibe Marketing Operations
+<div align="center">
 
-**The open-source autonomous marketing OS for people who have a brand to grow, not a DevOps team to manage.**
+# 📖 RepoReader
 
-You describe what you want. VIMO researches trends, writes the content, posts it, replies to
-comments, learns from every result, and tells you *why* — in plain English. No agency. No
-$4,000/month SaaS stack. No copy-pasting API keys into developer portals.
+**Your AI Software Engineer that understands your entire repository.**
 
-> Type one sentence. VIMO handles the rest.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](package.json)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+[![Security Policy](https://img.shields.io/badge/security-policy-blue)](SECURITY.md)
 
-## 📚 Resources
+RepoReader indexes any GitHub repository (or local project) and lets you **chat**, **review**, **refactor**, **document**, and **map the architecture** of a codebase using state-of-the-art LLMs — all from a beautiful, local-first web UI.
 
-- **[Get Started — Zero Keys Needed](GET_STARTED.md)** — the non-technical, plain-language quick start (try the Demo, connect with one click).
-- **[Extending VIMO](docs/EXTENDING_VIMO.md)** — write your own connector or Pack in ~50 lines.
-- **[Contributing](CONTRIBUTING.md)** · **[Security](SECURITY.md)** · **[Roadmap](ROADMAP.md)** · **[Code of Conduct](CODE_OF_CONDUCT.md)**
-- **[GitHub Discussions](https://github.com/yourusername/vimo/discussions)** — questions, ideas, and roadmap input.
-- **[Releases](https://github.com/yourusername/vimo/releases)** — automated versioning & changelog via Changesets.
-
-> Tip: pin these to the repo's GitHub **About** section so newcomers find them instantly.
-
----
-
-## Why VIMO exists (for the non-technical creator)
-
-Most "AI marketing" tools were built for people who already speak fluent API. You're asked to
-create a developer app, generate a client secret, paste an access token, configure a webhook, and
-pray the rate limits don't kill your launch.
-
-VIMO is built for the other 95%:
-
-- **You don't need to be technical.** GitHub, Notion, Canva, LinkedIn, and X connect with a single click — VIMO
-  runs the OAuth handshake for you. Everything else connects with a key you can copy in two clicks
-  from the platform's own settings (and VIMO tells you exactly where to find it).
-- **You stay in control.** Nothing goes live without your say-so unless you choose Autonomous Mode.
-  Every action waits in an approval queue you can skim in seconds.
-- **It explains itself.** Every recommendation comes with the data points that justify it and a
-  confidence score. No black boxes.
-- **It learns your brand.** Not generic AI slop — VIMO builds a "Content DNA" from what actually
-  works for *your* audience, and gets smarter with every post.
-
-If you can write a tweet, you can run a complete autonomous marketing operation.
+</div>
 
 ---
 
 ## ✨ Features
 
-- **The Marketing Director** — a 24/7 CMO that orchestrates four specialized workers
-  (Research, Analytics, Content, Engagement) into a daily morning briefing with prioritized,
-  explained actions.
-- **Approval Queue** — human-in-the-loop control. Approve, reject, or batch-approve by type.
-- **Brand Brain & Content DNA** — permanent memory of every post, campaign, lesson, and audience
-  insight. VIMO evolves its voice automatically.
-- **VIMO Assistant** — a conversational system controller (`Cmd/Ctrl + K`). "Grow my Instagram,"
-  "Why did engagement drop last month?" — and it operates the whole platform for you.
-- **Brand Roast** — a brutally honest 0–100 score with specific fixes. Designed to be shared.
-- **Marketing Time Machine** — root-cause analysis over 12 weeks of your own data.
-- **Content Intelligence** — Reels scripts, three-tier hashtag rotation, growth-optimized posting
-  times, content variety system.
-- **Growth Loops** — detect a winner, then auto-generate follow-ups, repurposed cross-posts, and
-  A/B tests.
-- **Explainability** — every suggestion shows the *why*, *data points*, *confidence*, and *method*.
-- **Model Router & Cost Transparency** — route tasks to the right model, see real token/cost
-  dashboards. ~$5–15/month for a moderately active account.
-- **Native Connectors + Pack Marketplace** — a growing catalog of connectors across social,
-  intelligence, design, commerce, and analytics. Every connector ships with an honest
-  **readiness badge** (`Ready` · `Connect only` · `Coming soon`) so you always know what works
-  today vs. what's still being wired (see [Coverage & honest status](#coverage--honest-status)).
+- 🔌 **Bring-your-own-model** — Works with OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Qwen, Groq, Ollama, LM Studio, Azure OpenAI, and any OpenAI-compatible endpoint.
+- 🐙 **GitHub import** — Paste a `owner/repo` URL; RepoReader fetches the tree and key files automatically (public *and* private repos via a PAT).
+- 📦 **Local projects** — Upload a `.zip` archive or pick a local folder; no code ever leaves your machine unless you choose a cloud model.
+- 💬 **Context-aware chat** — Ask questions about the codebase. RepoReader can `READ_FILE` and `GREP` to ground its answers in real source.
+- 🔍 **AI Code Review** — Surfaces security issues, bugs, performance smells, and cleanup opportunities as structured findings.
+- ♻️ **Refactoring suggestions** — Actionable improvements with impact/effort ratings.
+- 🏛️ **Architecture mapping** — Visualizes services, databases, frontends, and workers.
+- 📝 **Auto-documentation** — Generates a ready-to-use `README.md` from the repository structure.
+- 🖥️ **Local-first** — Your API keys are stored in your browser; the server proxies requests on demand.
 
----
+## 🧱 Architecture
 
-## 🚀 2-Minute Quickstart
+RepoReader is a single-process app: an **Express** server (API + dev proxy) and a **React + Vite** SPA.
 
-You don't need a single API key to see VIMO work.
+```
+┌─────────────────────────┐         ┌──────────────────────────────┐
+│   Browser (React SPA)   │  REST   │   Express Server (server.ts)  │
+│  Chat / Review / Docs   │ ──────▶ │  /api/repos/*  endpoints      │
+└─────────────────────────┘         │  • imports GitHub / local     │
+        │ localStorage               │  • builds AI context         │
+        │ (API keys, config)         │  • calls LLM provider        │
+        └──────────────────────────▶│  (Gemini/OpenAI/Anthropic…)   │
+                                     └──────────────────────────────┘
+```
 
-### Option A — Try the Demo (zero setup)
+| Layer        | Stack                                                        |
+| ------------ | ----------------------------------------------------------- |
+| Frontend     | React 19, TypeScript, Tailwind CSS v4, Framer Motion, Vite  |
+| Backend      | Node.js, Express, `@google/genai`, `tsx`                    |
+| AI Providers | Any OpenAI-compatible API, Anthropic, Google Gemini        |
 
-1. Launch VIMO (see **Run it** below).
-2. On the login screen, choose **"Try the Demo."** You land in a fully-working, clearly-badged
-   **Demo** brand — sample posts, analytics, and a content plan. Nothing here is ever mistaken for
-   a real account.
+## 🚀 Getting Started
 
-### Option B — Connect and go live
+### Prerequisites
 
-1. **Launch VIMO** (see **Run it** below). Your browser opens to
-   `http://localhost:5173` and the system check runs automatically.
-2. **Set a 4–8 digit PIN** to log in (it's a local, single-user app).
-3. **Connect one AI provider** (OpenAI, Anthropic, or any OpenAI-compatible endpoint like Groq or
-   Ollama). This is the *only* key required to generate content.
-4. **Connect a social account** — click **Connect** on Instagram, LinkedIn, X, etc. One-click
-   providers (GitHub, Notion, Canva) need zero keys.
-5. **Run the Marketing Director.** You get a morning briefing with a top recommendation. Click
-   **Approve**, and VIMO publishes, schedules, and learns.
+- **Node.js** ≥ 18
+- An API key for at least one supported provider (or a local Ollama / LM Studio instance)
 
-That's it. One key and you're running a complete autonomous marketing operation.
-
-### Run it
+### Installation
 
 ```bash
-# 1. Clone
-git clone https://github.com/yourusername/vimo.git
-cd vimo
+# 1. Clone the repository
+git clone https://github.com/your-username/reporeader.git
+cd reporeader
 
-# 2. Install (monorepo: backend + frontend + shared)
+# 2. Install dependencies
 npm install
 
-# 3. Configure — copy the template and fill in ONLY what you want to use
-cp .env.example .env
-#   (an ENCRYPTION_KEY is generated for you on first run if absent)
+# 3. Configure environment (optional — you can also set keys in the UI)
+cp .env.example .env.local
+#   then edit .env.local and set GEMINI_API_KEY / GITHUB_TOKEN as needed
 
-# 4. Start backend + frontend together
+# 4. Run the app (Vite dev server + Express API on :3000)
 npm run dev
 ```
 
-Then open **http://localhost:5173**. Prefer one-click launchers? Use `Start VIMO.bat`
-(Windows), `Start VIMO.command` (macOS), or `start-vimo.sh` / `docker-compose.yml` (Linux).
-No Docker required — everything runs natively with SQLite.
+Open <http://localhost:3000> in your browser.
 
----
+### Production build
 
-## 🏗️ Architecture
-
-VIMO is a typed monorepo with three layers. The key idea: **you don't build agents — you build
-workers and connectors, and the Director orchestrates them.**
-
-```mermaid
-flowchart TB
-  subgraph User["You"]
-    U[Browser / VIMO Assistant]
-  end
-
-  subgraph Frontend["packages/frontend (React + Vite)"]
-    FE[Pages · Stores · Connector Packs]
-  end
-
-  subgraph Backend["packages/backend (Fastify + SQLite)"]
-    direction TB
-    API[REST + WebSocket API]
-    subgraph Layers["Three-Layer Engine"]
-      SVC[Service Layer<br/>content · analytics · engagement<br/>memory · scheduling · approvals]
-      WRK[Worker Layer<br/>research · analytics · content · engagement]
-      ORCH[Orchestration Layer<br/>Marketing Director]
-    end
-    subgraph Conn["Connection Layer"]
-      SA[Social Accounts<br/>connect + publish]
-      PM[Pack Marketplace<br/>discover · validate · sync]
-      INT[Integration Engine<br/>AI Designer / Canva]
-    end
-    MEM[(SQLite + Drizzle<br/>encrypted credential store)]
-  end
-
-  subgraph Ext["External World (mocked in tests)"]
-    IG[(Instagram / Meta Graph)]
-    GH[(GitHub / Notion / Shopify …)]
-    CANVA[(Canva API)]
-    LLM[(AI Providers)]
-  end
-
-  U --> FE --> API
-  API --> SVC --> WRK --> ORCH --> SVC
-  ORCH -. "reads/writes" .-> MEM
-  SA --> IG
-  PM --> GH
-  INT --> CANVA
-  SVC --> LLM
+```bash
+npm run build      # bundles client + server into dist/
+npm start          # serves the built app on :3000
 ```
 
-| Layer | Responsibility | Examples |
-|---|---|---|
-| **Service Layer** | Reusable business logic | content generation, analytics, engagement, memory, scheduling, approvals |
-| **Worker Layer** | Focused functions the Director calls | research, analytics, content, engagement |
-| **Orchestration Layer** | Coordinates workers into a briefing | the Marketing Director |
+## 🛠️ Usage
 
----
+1. **Connect a repository** from the Dashboard:
+   - *Connect GitHub* — enter `https://github.com/owner/repo`.
+   - *Upload ZIP* — drag in an archive of your project.
+   - *Local Folder* — pick a directory from your machine.
+2. **Chat** — ask anything ("Where is auth implemented?", "Explain the payment flow"). Attach specific files for extra context.
+3. **Review / Refactor / Architecture / Docs** — run AI analyses from the sidebar.
+4. **Settings** — choose your provider, model, base URL, and API keys. Keys are stored only in your browser's `localStorage`.
 
-## 🔌 How Connections Work
+## ⚙️ Configuration
 
-This is the part contributors care about most, so we'll be precise. Every external integration
-flows through VIMO's **Connection Layer**, and every secret is **encrypted at rest** (AES-256-GCM)
-before it touches the database.
+All configuration can be done in the in-app **Settings** panel or via environment variables (see [`.env.example`](.env.example)).
 
-### 1. Social Accounts — connect
+| Variable         | Description                                              |
+| ---------------- | -------------------------------------------------------- |
+| `GEMINI_API_KEY` | Default Google Gemini key used server-side.             |
+| `GITHUB_TOKEN`   | Default GitHub PAT for higher rate limits / private repos. |
+| `PORT`           | Port to bind (default `3000`).                           |
+| `HOST`           | Host to bind (default `127.0.0.1` — see Security notes). |
 
-- **One-click managed providers** (GitHub, Notion, Canva, **LinkedIn**, **X**): VIMO opens the
-  provider's OAuth popup, the user approves, and VIMO receives the access + refresh tokens. They are
-  encrypted immediately via `credentialStore` and stored in `app_settings` keyed by
-  `cred:<connectorId>:<key>`. LinkedIn and X are the platforms people try first, so they're managed
-  (zero keys) out of the box when their app credentials are configured.
-- **Other platforms**: you paste the key the platform already shows you (VIMO points you to the
-  exact settings page). On save, VIMO can run a **live connectivity test** before marking the
-  connector active.
-- The connector row lives in the `connectors` table; the secret never does.
+## 🔌 API Reference
 
-### 2. Social Accounts — publish
+| Method | Endpoint                                  | Purpose                              |
+| ------ | ----------------------------------------- | ------------------------------------ |
+| `POST` | `/api/repos/import`                       | Import a GitHub repository.          |
+| `POST` | `/api/repos/import-local`                 | Import a local repo (tree + files).  |
+| `GET`  | `/api/repos`                              | List imported repositories.          |
+| `GET`  | `/api/repos/:owner/:repo/tree`            | Get the file tree.                   |
+| `GET`  | `/api/repos/:owner/:repo/chat`            | Get chat history.                    |
+| `POST` | `/api/repos/:owner/:repo/chat`            | Send a chat message.                 |
+| `POST` | `/api/repos/:owner/:repo/summarize`       | Generate a repo summary.             |
+| `POST` | `/api/repos/:owner/:repo/analyze`         | Run `review`/`refactor`/`architecture`/`docs`. |
 
-```
-VIMO Assistant / Scheduler
-   → Publish Service (provider-agnostic router)
-      → Native Platform Handler (e.g. instagramHandler)
-         → Platform API (e.g. Meta Graph API)
-```
+> The AI provider, model, base URL, and API key are supplied per-request via the
+> `x-ai-provider`, `x-ai-model`, `x-ai-base-url`, and `x-ai-api-key` headers
+> (populated automatically from the Settings panel).
 
-The handler does the real work VIMO is responsible for — verifying the account type, creating a
-media container, polling until it's ready, publishing, and mapping any API error (expired token,
-rate limit, personal account) into a friendly, token-free message. **VIMO's own logic is what we
-test** (see `packages/backend/src/tests/connectionSocialAccounts.test.ts`); only the platform API
-is mocked.
+## 🔒 Security
 
-### 3. Pack Marketplace — discover & validate
+RepoReader is **local-first** and intended to run on your own machine. Please read
+[SECURITY.md](SECURITY.md) before deploying it anywhere reachable by untrusted users.
+Highlights:
 
-A "Pack" turns an external tool (Shopify, GitHub, Stripe, SEO, …) into live context for VIMO.
+- Outbound AI/base URLs are validated to block **SSRF** to internal/loopback/link-local addresses.
+- Request bodies are size-limited and basic hardening headers are set.
+- API keys are **never** stored on the server — they live in your browser and are forwarded only to the provider you configure.
 
-- **Discover** — `discoverPack(provider, credentials)` makes a *real, minimal* read-only call to
-  the provider (list repos, count products, read balance) and returns honest discovery items. If
-  the call fails, it returns `success: false` with the real error — **VIMO never fabricates
-  metrics.**
-- **Validate** — before a credential-based pack is marked "Connected," VIMO re-runs that same live
-  call. A pack is only "Connected" when access genuinely works.
-- **Sync** — installed packs run through a **`PackAdapter`** that pulls live data, records the sync
-  outcome on the connector, and reports connection health.
+## 🗺️ Roadmap
 
-### 4. AI Designer (Integration Engine)
-
-The AI Designer connects to Canva through the Integration Engine, which wraps the real Canva REST
-API using the access token of the Canva connector you already connected. Designs are created in
-*your* Canva account.
-
-> 🔒 **Leakage guarantee:** errors are sanitized before they reach the UI (no tokens, no OAuth
-> details), the session token is only ever returned to the verified client, and external API
-> boundaries are the *only* thing our connection-layer tests mock. See [SECURITY.md](SECURITY.md).
-
----
-
-## 📊 Coverage & honest status
-
-We'd rather under-promise than lose your trust after a star. VIMO ships a large *catalog* of
-connectors, but not every one can publish end-to-end yet. Each connector carries a readiness badge
-you can see in the Connector Hub:
-
-| Badge | Meaning |
-|---|---|
-| **Ready** | You can connect **and** act end-to-end today — publishing, generation, or querying actually works and is covered by our tests. |
-| **Connect only** | You can connect and pull context/analytics, but automated publishing for that platform isn't wired up yet. We say so plainly. |
-| **Coming soon** | Advertised in the catalog, but the connector/adapter hasn't been built. |
-
-Current reality (no embellishment):
-
-- **Ready** — Instagram, Facebook, LinkedIn, X, Threads, Reddit, Medium, Bluesky (real, tested
-  publish paths); all LLM providers; Canva AI Designer; Higgsfield video generation.
-- **Connect only** — YouTube, TikTok, Pinterest (publish needs media upload we don't do yet);
-  WordPress, Shopify, Mailchimp, Google/Meta Ads, HubSpot, Google Analytics, Notion, Slack; and
-  the MCP intelligence sources (GitHub, Notion, Slack, Drive, Linear, Figma, Trello, Asana,
-  Dropbox) which feed VIMO context but don't publish on your behalf.
-
-If you want a platform moved from *Connect only* → *Ready*, the publish handler is the place to
-contribute — see `packages/backend/src/services/vimoSocialPublishService.ts`.
-
----
-
-## 🔒 Security & Secrets
-
-- **Credentials are encrypted at rest** (AES-256-GCM) with a key from your `.env`
-  (`ENCRYPTION_KEY`). Decrypted only in memory, only when used.
-- **Local-first.** Single-user, runs on `localhost`. The session token is a random 256-bit value;
-  see [SECURITY.md → What we store and why](SECURITY.md) for the full, honest inventory.
-- **No telemetry.** VIMO does not phone home.
-- **Prompt sanitization** defends against prompt injection from scraped content.
-- **Reproducible test boundaries.** Our tests mock the *external API*, never VIMO's logic — so a
-  green suite means the real code paths work.
-
----
-
-## 🧩 Extensibility — write your own connector in ~50 lines
-
-VIMO is designed to be extended by *you*. The `PackAdapter` pattern is intentionally tiny:
-
-- Add a **preset** in `packages/backend/src/connectors/presets/index.ts`.
-- Implement a **handler** (for social publishing) or a **PackAdapter** (for the marketplace).
-- Register it and open a PR.
-
-A complete, copy-paste walkthrough is in **[docs/EXTENDING_VIMO.md](docs/EXTENDING_VIMO.md)** —
-including a 50-line example connector and the discover/validate contract.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | React 18 + TypeScript + Vite |
-| Backend | Fastify + Node.js + TypeScript |
-| Database | SQLite + Drizzle ORM |
-| Agents | LangGraph.js + LangChain.js |
-| Real-Time | Socket.io |
-| Local Vector Store | LanceDB |
-| Styling / State | Tailwind CSS · Zustand |
-
-**Zero Docker required.** SQLite, an in-memory job-queue fallback, and optional local AI via
-Ollama mean VIMO can run entirely offline.
-
----
+- [ ] Streaming chat responses
+- [ ] Multi-repo cross-indexing
+- [ ] Persistent storage (SQLite) instead of in-memory maps
+- [ ] Plugin system for custom analyzers
+- [ ] Docker image & one-command deploy
 
 ## 🤝 Contributing
 
-We want this to be *the* place indie hackers and agencies extend. Start with
-**[CONTRIBUTING.md](CONTRIBUTING.md)** — it covers the dev setup, the testing expectations (every
-connection change ships with an integration test), and how to add a connector, a Pack, or a worker.
-Versions and the changelog are automated via **[Changesets](.changeset/README.md)** — open a PR with
-a changeset, never bump a version by hand.
-
-Good first contributions (see the [`good first issue`](https://github.com/yourusername/vimo/labels/good%20first%20issue) label and the [label legend](CONTRIBUTING.md#label-legend-one-liners)):
-
-- Add a connector preset.
-- Add a `PackAdapter` for a new intelligence source.
-- Improve error messages (no silent catches).
-- **Add tests** for a connection path — confidence is how this project earns its stars.
-
----
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or PR.
 
 ## 📄 License
 
-VIMO is released under the [MIT License](LICENSE). Built for creators, by creators.
-
----
-
-<p align="center">
-  <b>No agencies. No $4,000 SaaS bills. Just type your goal, click GO, and watch it happen.</b>
-</p>
-#   r e p o r e a d e r - O p e n J u l e s  
- 
+[MIT](LICENSE) © Krish J. and contributors.
